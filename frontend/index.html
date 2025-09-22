@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Issue Tracker</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            text-align: center;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .controls > div {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .controls label {
+            font-weight: 600;
+            color: #555;
+            font-size: 0.9em;
+        }
+
+        .controls input, .controls select {
+            padding: 10px;
+            border: 2px solid #e1e5e9;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .controls input:focus, .controls select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a67d8;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #68d391;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #48bb78;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #495057;
+            border-bottom: 2px solid #dee2e6;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+        }
+
+        .table th:hover {
+            background: #e9ecef;
+        }
+
+        .table th.sortable::after {
+            content: '↕';
+            position: absolute;
+            right: 10px;
+            opacity: 0.5;
+        }
+
+        .table th.sorted-asc::after {
+            content: '↑';
+            opacity: 1;
+            color: #667eea;
+        }
+
+        .table th.sorted-desc::after {
+            content: '↓';
+            opacity: 1;
+            color: #667eea;
+        }
+
+        .table td {
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .table tr:hover {
+            background: #f8f9fa;
+            cursor: pointer;
+        }
+
+        .status-badge, .priority-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-open {
+            background: #fef2e7;
+            color: #c05621;
+        }
+
+        .status-in-progress {
+            background: #e6f3ff;
+            color: #1a73e8;
+        }
+
+        .status-closed {
+            background: #e8f5e8;
+            color: #2d7d2d;
+        }
+
+        .priority-high {
+            background: #fde8e8;
+            color: #c53030;
+        }
+
+        .priority-medium {
+            background: #fff3cd;
+            color: #b45309;
+        }
+
+        .priority-low {
+            background: #e8f5e8;
+            color: #2d7d2d;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 20px;
+        }
+
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            background: white;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .pagination button:hover {
+            background: #f8f9fa;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination .active {
+            background: #667eea;
+            color: white;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e1e5e9;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100vh;
+            background: white;
+            box-shadow: -4px 0 10px rgba(0, 0, 0, 0.1);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .drawer.open {
+            transform: translateX(0);
+        }
+
+        .drawer-content {
+            padding: 30px;
+        }
+
+        .drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e1e5e9;
+            padding-bottom: 15px;
+        }
+
+        .drawer-header h2 {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .json-content {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            color: #495057;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 18px;
+            color: #666;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 60px;
+            color: #666;
+            font-size: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+            }
+            
+            .table-container {
+                overflow-x: auto;
+            }
+            
+            .drawer {
+                width: 90%;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 20px;
+            }
+        }
+    </style>
+</head>
+<body ng-app="issueTracker" ng-controller="IssueController">
+    <div class="header">
+        <div class="container">
+            <h1>Issue Tracker</h1>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Error Message -->
+        <div ng-if="error" class="error">
+            {{error}}
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <div>
+                <label>Search</label>
+                <input type="text" ng-model="filters.search" ng-change="applyFilters()" placeholder="Search by title...">
+            </div>
+            <div>
+                <label>Status</label>
+                <select ng-model="filters.status" ng-change="applyFilters()">
+                    <option value="">All Statuses</option>
+                    <option value="open">Open</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="closed">Closed</option>
+                </select>
+            </div>
+            <div>
+                <label>Priority</label>
+                <select ng-model="filters.priority" ng-change="applyFilters()">
+                    <option value="">All Priorities</option>
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                </select>
+            </div>
+            <div>
+                <label>Assignee</label>
+                <input type="text" ng-model="filters.assignee" ng-change="applyFilters()" placeholder="Filter by assignee...">
+            </div>
+            <div>
+                <label>Page Size</label>
+                <select ng-model="pagination.pageSize" ng-change="applyFilters()">
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+                </select>
+            </div>
+            <div style="align-self: flex-end;">
+                <button class="btn btn-primary" ng-click="showCreateModal()">
+                    Create Issue
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div ng-if="loading" class="loading">
+            Loading issues...
+        </div>
+
+        <!-- Issues Table -->
+        <div ng-if="!loading && issues.length > 0" class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th class="sortable" ng-class="getSortClass('id')" ng-click="sort('id')">ID</th>
+                        <th class="sortable" ng-class="getSortClass('title')" ng-click="sort('title')">Title</th>
+                        <th class="sortable" ng-class="getSortClass('status')" ng-click="sort('status')">Status</th>
+                        <th class="sortable" ng-class="getSortClass('priority')" ng-click="sort('priority')">Priority</th>
+                        <th class="sortable" ng-class="getSortClass('assignee')" ng-click="sort('assignee')">Assignee</th>
+                        <th class="sortable" ng-class="getSortClass('updatedAt')" ng-click="sort('updatedAt')">Updated</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="issue in issues" ng-click="showIssueDetail(issue.id, $event)">
+                        <td>{{issue.id.substring(0, 8)}}...</td>
+                        <td>{{issue.title}}</td>
+                        <td>
+                            <span class="status-badge status-{{issue.status}}">
+                                {{issue.status}}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="priority-badge priority-{{issue.priority}}">
+                                {{issue.priority}}
+                            </span>
+                        </td>
+                        <td>{{issue.assignee}}</td>
+                        <td>{{formatDate(issue.updatedAt)}}</td>
+                        <td>
+                            <button class="btn btn-secondary btn-small" ng-click="editIssue(issue, $event)">
+                                Edit
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- No Data -->
+        <div ng-if="!loading && issues.length === 0" class="no-data">
+            <p>No issues found matching your criteria.</p>
+            <button class="btn btn-primary" ng-click="showCreateModal()">
+                Create Your First Issue
+            </button>
+        </div>
+
+        <!-- Pagination -->
+        <div ng-if="pagination.totalPages > 1" class="pagination">
+            <button ng-disabled="pagination.page === 1" ng-click="goToPage(pagination.page - 1)">
+                Previous
+            </button>
+            
+            <button ng-repeat="page in getPageNumbers()" 
+                    ng-class="{active: page === pagination.page}"
+                    ng-click="goToPage(page)">
+                {{page}}
+            </button>
+            
+            <button ng-disabled="pagination.page === pagination.totalPages" ng-click="goToPage(pagination.page + 1)">
+                Next
+            </button>
+        </div>
+    </div>
+
+    <!-- Create/Edit Issue Modal -->
+    <div ng-if="showModal" class="modal" ng-click="closeModal($event)">
+        <div class="modal-content" ng-click="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>{{editingIssue ? 'Edit Issue' : 'Create New Issue'}}</h2>
+                <button class="close-btn" ng-click="closeModal()">&times;</button>
+            </div>
+            
+            <form ng-submit="saveIssue()">
+                <div class="form-group">
+                    <label for="title">Title *</label>
+                    <input type="text" id="title" ng-model="currentIssue.title" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" ng-model="currentIssue.description"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="status">Status</label>
+                    <select id="status" ng-model="currentIssue.status">
+                        <option value="open">Open</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="closed">Closed</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="priority">Priority</label>
+                    <select id="priority" ng-model="currentIssue.priority">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="assignee">Assignee</label>
+                    <input type="text" id="assignee" ng-model="currentIssue.assignee">
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn" ng-click="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        {{editingIssue ? 'Update' : 'Create'}} Issue
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Issue Detail Drawer -->
+    <div class="drawer" ng-class="{open: showDetail}">
+        <div class="drawer-content">
+            <div class="drawer-header">
+                <h2>Issue Details</h2>
+                <button class="close-btn" ng-click="closeDetail()">&times;</button>
+            </div>
+            <div class="json-content">{{selectedIssueJson}}</div>
+        </div>
+    </div>
+
+    <script>
+        angular.module('issueTracker', [])
+        .controller('IssueController', ['$scope', '$http', '$timeout', function($scope, $http, $timeout) {
+            const API_BASE = 'http://localhost:5000';
+            
+            // Initialize data
+            $scope.issues = [];
+            $scope.loading = false;
+            $scope.error = null;
+            $scope.showModal = false;
+            $scope.showDetail = false;
+            $scope.editingIssue = false;
+            $scope.currentIssue = {};
+            $scope.selectedIssueJson = '';
+            
+            $scope.filters = {
+                search: '',
+                status: '',
+                priority: '',
+                assignee: ''
+            };
+            
+            $scope.pagination = {
+                page: 1,
+                pageSize: 10,
+                totalCount: 0,
+                totalPages: 0
+            };
+            
+            $scope.sorting = {
+                sortBy: 'updatedAt',
+                sortOrder: 'desc'
+            };
+            
+            // Load issues
+            $scope.loadIssues = function() {
+                $scope.loading = true;
+                $scope.error = null;
+                
+                const params = {
+                    page: $scope.pagination.page,
+                    pageSize: $scope.pagination.pageSize,
+                    sortBy: $scope.sorting.sortBy,
+                    sortOrder: $scope.sorting.sortOrder
+                };
+                
+                if ($scope.filters.search) params.search = $scope.filters.search;
+                if ($scope.filters.status) params.status = $scope.filters.status;
+                if ($scope.filters.priority) params.priority = $scope.filters.priority;
+                if ($scope.filters.assignee) params.assignee = $scope.filters.assignee;
+                
+                const queryString = Object.keys(params)
+                    .map(key => `${key}=${encodeURIComponent(params[key])}`)
+                    .join('&');
+                
+                $http.get(`${API_BASE}/issues?${queryString}`)
+                .then(function(response) {
+                    $scope.issues = response.data.issues;
+                    $scope.pagination = response.data.pagination;
+                    $scope.loading = false;
+                })
+                .catch(function(error) {
+                    $scope.error = 'Failed to load issues: ' + (error.data?.error || error.statusText);
+                    $scope.loading = false;
+                });
+            };
+            
+            // Apply filters
+            $scope.applyFilters = function() {
+                $scope.pagination.page = 1;
+                $scope.loadIssues();
+            };
+            
+            // Sorting
+            $scope.sort = function(column) {
+                if ($scope.sorting.sortBy === column) {
+                    $scope.sorting.sortOrder = $scope.sorting.sortOrder === 'asc' ? 'desc' : 'asc';
+                } else {
+                    $scope.sorting.sortBy = column;
+                    $scope.sorting.sortOrder = 'asc';
+                }
+                $scope.loadIssues();
+            };
+            
+            $scope.getSortClass = function(column) {
+                if ($scope.sorting.sortBy !== column) return '';
+                return 'sorted-' + $scope.sorting.sortOrder;
+            };
+            
+            // Pagination
+            $scope.goToPage = function(page) {
+                if (page >= 1 && page <= $scope.pagination.totalPages) {
+                    $scope.pagination.page = page;
+                    $scope.loadIssues();
+                }
+            };
+            
+            $scope.getPageNumbers = function() {
+                const pages = [];
+                const total = $scope.pagination.totalPages;
+                const current = $scope.pagination.page;
+                
+                if (total <= 7) {
+                    for (let i = 1; i <= total; i++) {
+                        pages.push(i);
+                    }
+                } else {
+                    if (current <= 4) {
+                        for (let i = 1; i <= 5; i++) pages.push(i);
+                        pages.push('...');
+                        pages.push(total);
+                    } else if (current >= total - 3) {
+                        pages.push(1);
+                        pages.push('...');
+                        for (let i = total - 4; i <= total; i++) pages.push(i);
+                    } else {
+                        pages.push(1);
+                        pages.push('...');
+                        for (let i = current - 1; i <= current + 1; i++) pages.push(i);
+                        pages.push('...');
+                        pages.push(total);
+                    }
+                }
+                
+                return pages.filter(p => p !== '...' || pages.indexOf(p) === pages.lastIndexOf(p));
+            };
+            
+            // Modal functions
+            $scope.showCreateModal = function() {
+                $scope.editingIssue = false;
+                $scope.currentIssue = {
+                    title: '',
+                    description: '',
+                    status: 'open',
+                    priority: 'medium',
+                    assignee: ''
+                };
+                $scope.showModal = true;
+            };
+            
+            $scope.editIssue = function(issue, event) {
+                event.stopPropagation();
+                $scope.editingIssue = true;
+                $scope.currentIssue = angular.copy(issue);
+                $scope.showModal = true;
+            };
+            
+            $scope.closeModal = function(event) {
+                if (!event || event.target === event.currentTarget) {
+                    $scope.showModal = false;
+                    $scope.currentIssue = {};
+                }
+            };
+            
+            $scope.saveIssue = function() {
+                const method = $scope.editingIssue ? 'PUT' : 'POST';
+                const url = $scope.editingIssue ? 
+                    `${API_BASE}/issues/${$scope.currentIssue.id}` : 
+                    `${API_BASE}/issues`;
+                
+                $http({
+                    method: method,
+                    url: url,
+                    data: $scope.currentIssue
+                })
+                .then(function(response) {
+                    $scope.showModal = false;
+                    $scope.loadIssues();
+                })
+                .catch(function(error) {
+                    $scope.error = 'Failed to save issue: ' + (error.data?.error || error.statusText);
+                });
+            };
+            
+            // Issue detail functions
+            $scope.showIssueDetail = function(issueId, event) {
+                if (event.target.tagName.toLowerCase() === 'button') {
+                    return;
+                }
+                
+                $http.get(`${API_BASE}/issues/${issueId}`)
+                .then(function(response) {
+                    $scope.selectedIssueJson = JSON.stringify(response.data, null, 2);
+                    $scope.showDetail = true;
+                })
+                .catch(function(error) {
+                    $scope.error = 'Failed to load issue details: ' + (error.data?.error || error.statusText);
+                });
+            };
+            
+            $scope.closeDetail = function() {
+                $scope.showDetail = false;
+                $scope.selectedIssueJson = '';
+            };
+            
+            // Utility functions
+            $scope.formatDate = function(dateString) {
+                if (!dateString) return '';
+                const date = new Date(dateString);
+                return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            };
+            
+            // Initialize
+            $scope.loadIssues();
+        }]);
+    </script>
+</body>
+</html>

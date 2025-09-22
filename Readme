@@ -1,0 +1,219 @@
+# Issue Tracker
+
+A full-stack Issue Tracker application with a Python Flask backend and AngularJS frontend. This application allows users to create, view, edit, search, filter, and manage issues efficiently.
+
+## 🚀 Features
+
+### Backend (Python Flask)
+- **REST API** with full CRUD operations
+- **Search functionality** by issue title
+- **Advanced filtering** by status, priority, and assignee
+- **Sorting** by any column (ascending/descending)
+- **Pagination** with configurable page size
+- **Auto-generated fields** (ID, timestamps)
+- **CORS enabled** for cross-origin requests
+- **Sample data** included for immediate testing
+
+### Frontend (AngularJS)
+- **Responsive design** that works on all devices
+- **Issues table** with sortable columns
+- **Real-time search** and filtering
+- **Pagination controls** with page size selection
+- **Issue detail drawer** showing complete JSON
+- **Create/Edit modal** with form validation
+- **Modern UI** with professional styling
+- **Loading states** and error handling
+
+## 📋 Prerequisites
+
+- Python 3.7 or higher
+- Modern web browser (Chrome, Firefox, Safari, Edge)
+- Internet connection (for CDN resources)
+
+## 🛠️ Installation & Setup
+
+### Backend Setup
+
+1. **Clone or download** the project files
+2. **Install Python dependencies:**
+   ```bash
+   pip install flask flask-cors
+   ```
+
+3. **Save the backend code** as `app.py`
+4. **Run the Flask server:**
+   ```bash
+   python app.py
+   ```
+5. **Verify backend is running:**
+   - Open http://localhost:5000/health
+   - You should see: `{"status": "ok"}`
+
+### Frontend Setup
+
+1. **Save the frontend code** as `index.html`
+2. **Open the file** in your web browser
+3. **The application will automatically connect** to the backend at `http://localhost:5000`
+
+## 🏗️ Project Structure
+
+```
+issue-tracker/
+├── app.py              # Python Flask backend
+├── index.html          # AngularJS frontend
+└── README.md          # This file
+```
+
+## 🔧 API Endpoints
+
+| Method | Endpoint | Description | Parameters |
+|--------|----------|-------------|------------|
+| GET | `/health` | Health check | None |
+| GET | `/issues` | Get issues list | `search`, `status`, `priority`, `assignee`, `sortBy`, `sortOrder`, `page`, `pageSize` |
+| GET | `/issues/:id` | Get single issue | `id` in URL |
+| POST | `/issues` | Create new issue | JSON body with issue data |
+| PUT | `/issues/:id` | Update issue | `id` in URL, JSON body with updates |
+
+### Query Parameters for `/issues`
+
+- **search**: Search in issue titles
+- **status**: Filter by status (`open`, `in-progress`, `closed`)
+- **priority**: Filter by priority (`low`, `medium`, `high`)
+- **assignee**: Filter by assignee name
+- **sortBy**: Column to sort by (`id`, `title`, `status`, `priority`, `assignee`, `updatedAt`)
+- **sortOrder**: Sort direction (`asc`, `desc`)
+- **page**: Page number (default: 1)
+- **pageSize**: Items per page (default: 10)
+
+## 📝 Issue Data Structure
+
+```json
+{
+  "id": "uuid-string",
+  "title": "Issue title",
+  "description": "Detailed description",
+  "status": "open|in-progress|closed",
+  "priority": "low|medium|high",
+  "assignee": "assignee.name",
+  "createdAt": "2024-01-15T10:30:00Z",
+  "updatedAt": "2024-01-16T14:20:00Z"
+}
+```
+
+## 🎯 Usage Guide
+
+### Creating Issues
+1. Click **"Create Issue"** button
+2. Fill in the required information:
+   - **Title** (required)
+   - **Description** (optional)
+   - **Status** (open, in-progress, closed)
+   - **Priority** (low, medium, high)
+   - **Assignee** (optional)
+3. Click **"Create Issue"** to save
+
+### Editing Issues
+1. Click **"Edit"** button in any issue row
+2. Modify the fields as needed
+3. Click **"Update Issue"** to save changes
+
+### Viewing Issue Details
+- Click anywhere on an issue row (except the Edit button)
+- A drawer will slide in from the right showing the complete issue JSON
+
+### Searching and Filtering
+- Use the **search box** to find issues by title
+- Use the **dropdown filters** for status, priority, and assignee
+- Combine multiple filters for precise results
+
+### Sorting
+- Click any **column header** to sort by that column
+- Click again to reverse the sort order
+- Visual indicators show current sort column and direction
+
+### Pagination
+- Use **Previous/Next** buttons to navigate pages
+- Click **page numbers** for direct navigation
+- Change **page size** to show more/fewer items per page
+
+## 🔍 Sample Data
+
+The application comes with 5 sample issues covering different statuses and priorities:
+- Login bug (High priority, Open)
+- UI update (Medium priority, In Progress)
+- Database optimization (Low priority, Closed)
+- Email notifications (Medium priority, Open)
+- Security audit (High priority, Open)
+
+## 🌐 Browser Compatibility
+
+- ✅ Chrome 70+
+- ✅ Firefox 65+
+- ✅ Safari 12+
+- ✅ Edge 79+
+
+## 🔧 Customization
+
+### Adding New Fields
+1. **Backend**: Add fields to the issue data structure in `app.py`
+2. **Frontend**: Update the table columns and form fields in `index.html`
+
+### Changing Styles
+- Modify the `<style>` section in `index.html`
+- All styles are contained within the HTML file for easy customization
+
+### Backend Configuration
+- Change the **port** by modifying `app.run(port=5000)`
+- Add **database integration** by replacing the in-memory storage
+- Enable **authentication** by adding middleware
+
+## 🚨 Troubleshooting
+
+### "angular is not defined" Error
+- Check your internet connection
+- Try alternative CDN: `https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js`
+- Download AngularJS locally if CDN access is blocked
+
+### "Failed to load issues" Error
+- Ensure the Python backend is running on port 5000
+- Check that Flask and flask-cors are installed
+- Verify no firewall is blocking localhost connections
+
+### CORS Issues
+- The backend includes CORS headers
+- If issues persist, check browser developer tools for specific CORS errors
+
+## 🔮 Future Enhancements
+
+- [ ] User authentication and authorization
+- [ ] Database integration (PostgreSQL, MySQL)
+- [ ] File attachments for issues
+- [ ] Email notifications
+- [ ] Issue comments and activity log
+- [ ] Advanced reporting and analytics
+- [ ] Mobile app version
+- [ ] Real-time updates with WebSockets
+
+## 📄 License
+
+This project is open source and available under the [MIT License](LICENSE).
+
+## 👨‍💻 Contributing
+
+1. Fork the project
+2. Create your feature branch
+3. Commit your changes
+4. Push to the branch
+5. Open a Pull Request
+
+## 📞 Support
+
+If you encounter any issues or have questions:
+1. Check the troubleshooting section above
+2. Review the browser developer console for errors
+3. Ensure all prerequisites are met
+4. Verify the backend is running and accessible
+
+---
+
+**Built with ❤️ using Python Flask and AngularJS**
